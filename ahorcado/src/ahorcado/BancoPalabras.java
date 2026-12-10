@@ -5,7 +5,7 @@ import java.util.Random;
 public class BancoPalabras {
     private static final String[] PALABRAS = {
         "PERRO", "GATO", "MAPACHE", "LIEBRE",
-        "PELICANO", "MUERCIELAGO", "PUMA", "TIGRE"
+        "PELICANO", "MURCIELAGO", "PUMA", "TIGRE"
     };
     private final Random random;
 

@@ -3,13 +3,17 @@ package ahorcado;
 import java.util.Arrays;
 
 public class Partida {
+    public static final int MAX_FALLOS = 6;
+
     private final String palabraSecreta;
     private final char[] progreso;
+    private int fallos;
 
     public Partida(String palabraSecreta) {
         this.palabraSecreta = palabraSecreta.toUpperCase();
         this.progreso = new char[this.palabraSecreta.length()];
         Arrays.fill(this.progreso, '_');
+        this.fallos = 0;
     }
 
     public boolean intentarLetra(char letra) {
@@ -21,6 +25,9 @@ public class Partida {
                 acierto = true;
             }
         }
+        if (!acierto) {
+            fallos++;
+        }
         return acierto;
     }
 
@@ -31,6 +38,22 @@ public class Partida {
             }
         }
         return true;
+    }
+
+    public boolean estaPerdida() {
+        return fallos >= MAX_FALLOS;
+    }
+
+    public int getFallos() {
+        return fallos;
+    }
+
+    public int getIntentosRestantes() {
+        return MAX_FALLOS - fallos;
+    }
+
+    public String getPalabraSecreta() {
+        return palabraSecreta;
     }
 
     public String getProgresoFormateado() {

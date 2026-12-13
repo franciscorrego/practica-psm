@@ -27,9 +27,14 @@ public class Main {
             }
         }
 
-        if (partida.estaPerdida()) {
-            System.out.println();
+        System.out.println();
+        if (partida.estaGanada()) {
+            System.out.println("¡VICTORIA! Has adivinado la palabra: " + partida.getPalabraSecreta()
+                    + " (fallos cometidos: " + partida.getFallos() + "/" + Partida.MAX_FALLOS + ").");
+        } else if (partida.estaPerdida()) {
             DibujoAhorcado.mostrar(partida.getFallos());
+            System.out.println("DERROTA. Has agotado los " + Partida.MAX_FALLOS + " intentos.");
+            System.out.println("La palabra secreta era: " + partida.getPalabraSecreta());
         }
 
         sc.close();
@@ -37,7 +42,7 @@ public class Main {
 
     private static char leerLetra(Scanner sc) {
         while (true) {
-            System.out.print("\nIntroduce una letra: ");
+            System.out.print("Introduce una letra: ");
             String entrada = sc.nextLine().trim();
             if (entrada.length() == 1 && Character.isLetter(entrada.charAt(0))) {
                 return Character.toUpperCase(entrada.charAt(0));

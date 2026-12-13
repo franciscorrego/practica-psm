@@ -9,10 +9,15 @@ public class Main {
         Partida partida = new Partida(palabra);
         Scanner sc = new Scanner(System.in);
 
-        System.out.println("===AHORCADO (v1.0) ===");
+        System.out.println("=== AHORCADO (v1.0) ===");
 
-        while (!partida.estaGanada()) {
-            System.out.println("\nPalabra: " + partida.getProgresoFormateado());
+        while (!partida.estaGanada() && !partida.estaPerdida()) {
+            System.out.println();
+            DibujoAhorcado.mostrar(partida.getFallos());
+            System.out.println("Palabra: " + partida.getProgresoFormateado());
+            System.out.println("Fallos: " + partida.getFallos() + "/" + Partida.MAX_FALLOS
+                    + " (intentos restantes: " + partida.getIntentosRestantes() + ")");
+
             char letra = leerLetra(sc);
 
             if (partida.intentarLetra(letra)) {
@@ -22,13 +27,17 @@ public class Main {
             }
         }
 
-        System.out.println("\n¡Palabra adivinada!: " + partida.getProgresoFormateado());
+        if (partida.estaPerdida()) {
+            System.out.println();
+            DibujoAhorcado.mostrar(partida.getFallos());
+        }
+
         sc.close();
     }
 
     private static char leerLetra(Scanner sc) {
         while (true) {
-            System.out.print("Introduce una letra: ");
+            System.out.print("\nIntroduce una letra: ");
             String entrada = sc.nextLine().trim();
             if (entrada.length() == 1 && Character.isLetter(entrada.charAt(0))) {
                 return Character.toUpperCase(entrada.charAt(0));

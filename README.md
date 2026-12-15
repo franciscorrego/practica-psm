@@ -2,7 +2,7 @@
 
 **Autor:** Francisco Orrego Carrillo  
 **Repositorio:** https://github.com/franciscorrego/practica-psm  
-**Tablero GitHub Project:** https://github.com/users/franciscorrego/projects/ (Practica PSM 2026)  
+**Tablero GitHub Project:** https://github.com/users/franciscorrego/projects/3
 **Release v1.0:** https://github.com/franciscorrego/practica-psm/releases/tag/v1.0  
 
 ## Nota metodológica sobre la recogida de métricas (Plan E1)

@@ -41,20 +41,22 @@ public class Main {
     }
 
     private static void jugarDosJugadores(Scanner sc) {
-        System.out.println("\n=== MODO DOS JUGADORES (v1.1) ===");
+        System.out.println("\n=== MODO DOS JUGADORES - MEJOR DE " + Marcador.MAX_PARTIDAS + " (v1.1) ===");
         System.out.print("Nombre del Jugador 1: ");
         String j1 = leerNombre(sc, "Jugador 1");
         System.out.print("Nombre del Jugador 2: ");
         String j2 = leerNombre(sc, "Jugador 2");
 
+        Marcador marcador = new Marcador(j1, j2);
         int numPartida = 1;
-        boolean seguir = true;
 
-        while (seguir) {
-            String proponente = (numPartida % 2 == 1) ? j1 : j2;
-            String adivinador = (numPartida % 2 == 1) ? j2 : j1;
+        while (!marcador.hayGanadorDefinitivo()) {
+            boolean j1EsAdivinador = (numPartida % 2 == 0);
+            String proponente = j1EsAdivinador ? j2 : j1;
+            String adivinador = j1EsAdivinador ? j1 : j2;
 
-            System.out.println("\n--- Partida " + numPartida + " ---");
+            System.out.println("\n--- Partida " + numPartida + " de " + Marcador.MAX_PARTIDAS + " ---");
+            System.out.println("Marcador actual -> " + marcador.getResumen());
             System.out.println("Propone la palabra: " + proponente);
             System.out.println("Adivina: " + adivinador);
 
@@ -62,13 +64,30 @@ public class Main {
             limpiarPantalla();
 
             System.out.println("Turno de " + adivinador + ". ¡La palabra ya esta lista!");
-            jugarRonda(sc, palabra, "=== PARTIDA " + numPartida + " (2 JUGADORES) ===", adivinador);
+            boolean adivinadorGano = jugarRonda(
+                    sc, palabra, "=== PARTIDA " + numPartida + " (2 JUGADORES) ===", adivinador);
 
-            seguir = preguntarSiContinuar(sc);
+            boolean ganoJ1 = (adivinadorGano == j1EsAdivinador);
+            String ganadorRonda = ganoJ1 ? j1 : j2;
+            marcador.registrarVictoria(ganoJ1);
+
+            System.out.println("Punto para: " + ganadorRonda);
+            System.out.println("Marcador actualizado -> " + marcador.getResumen());
+
+            if (!marcador.hayGanadorDefinitivo()) {
+                System.out.print("\nPulsa Enter para pasar a la siguiente partida...");
+                sc.nextLine();
+            }
             numPartida++;
         }
-    }
 
+        System.out.println("\n==========================================");
+        System.out.println("FIN DE LA COMPETICION AL MEJOR DE " + Marcador.MAX_PARTIDAS);
+        System.out.println("Resultado final -> " + marcador.getResumen());
+        System.out.println("¡GANADOR FINAL: " + marcador.obtenerGanador() + "!");
+        System.out.println("==========================================");
+    }
+    
     private static boolean jugarRonda(Scanner sc, String palabraSecreta, String titulo, String adivinador) {
         Partida partida = new Partida(palabraSecreta);
         System.out.println("\n" + titulo);
@@ -140,19 +159,6 @@ public class Main {
         System.out.println("--------------------------------------------");
     }
 
-    private static boolean preguntarSiContinuar(Scanner sc) {
-        while (true) {
-            System.out.print("\n¿Jugar otra partida alternando roles? (S/N): ");
-            String resp = sc.nextLine().trim().toUpperCase();
-            if (resp.equals("S")) {
-                return true;
-            }
-            if (resp.equals("N")) {
-                return false;
-            }
-            System.out.println("Responde con S o N.");
-        }
-    }
 
     private static char leerLetra(Scanner sc) {
         while (true) {

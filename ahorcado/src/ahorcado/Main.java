@@ -98,8 +98,16 @@ public class Main {
             System.out.println("Palabra: " + partida.getProgresoFormateado());
             System.out.println("Fallos: " + partida.getFallos() + "/" + Partida.MAX_FALLOS
                     + " (intentos restantes: " + partida.getIntentosRestantes() + ")");
+            if (!partida.getLetrasIntentadasFormateadas().isEmpty()) {
+                System.out.println("Letras probadas: " + partida.getLetrasIntentadasFormateadas());
+            }
 
             char letra = leerLetra(sc);
+
+            if (partida.yaIntentada(letra)) {
+                System.out.println("Ya probaste la letra '" + letra + "'. No consume intento.");
+                continue;
+            }
 
             if (partida.intentarLetra(letra)) {
                 System.out.println("¡Acertaste! La letra '" + letra + "' está en la palabra.");

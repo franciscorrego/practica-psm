@@ -4,12 +4,74 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        boolean salir = false;
+
+        while (!salir) {
+            System.out.println("\n=== MENU PRINCIPAL - AHORCADO ===");
+            System.out.println("1. Contra el sistema (v1.0)");
+            System.out.println("2. Dos jugadores (v1.1)");
+            System.out.println("0. Salir");
+            System.out.print("Elige una opcion: ");
+            String opcion = sc.nextLine().trim();
+
+            switch (opcion) {
+                case "1":
+                    jugarContraSistema(sc);
+                    break;
+                case "2":
+                    jugarDosJugadores(sc);
+                    break;
+                case "0":
+                    salir = true;
+                    System.out.println("Hasta luego.");
+                    break;
+                default:
+                    System.out.println("Opcion no valida. Introduce 1, 2 o 0.");
+            }
+        }
+
+        sc.close();
+    }
+
+    private static void jugarContraSistema(Scanner sc) {
         BancoPalabras banco = new BancoPalabras();
         String palabra = banco.obtenerPalabraAleatoria();
-        Partida partida = new Partida(palabra);
-        Scanner sc = new Scanner(System.in);
+        jugarRonda(sc, palabra, "=== AHORCADO (v1.0) ===", "Jugador");
+    }
 
-        System.out.println("=== AHORCADO (v1.0) ===");
+    private static void jugarDosJugadores(Scanner sc) {
+        System.out.println("\n=== MODO DOS JUGADORES (v1.1) ===");
+        System.out.print("Nombre del Jugador 1: ");
+        String j1 = leerNombre(sc, "Jugador 1");
+        System.out.print("Nombre del Jugador 2: ");
+        String j2 = leerNombre(sc, "Jugador 2");
+
+        int numPartida = 1;
+        boolean seguir = true;
+
+        while (seguir) {
+            String proponente = (numPartida % 2 == 1) ? j1 : j2;
+            String adivinador = (numPartida % 2 == 1) ? j2 : j1;
+
+            System.out.println("\n--- Partida " + numPartida + " ---");
+            System.out.println("Propone la palabra: " + proponente);
+            System.out.println("Adivina: " + adivinador);
+
+            String palabra = leerPalabraSecreta(sc, proponente);
+            limpiarPantalla();
+
+            System.out.println("Turno de " + adivinador + ". ¡La palabra ya esta lista!");
+            jugarRonda(sc, palabra, "=== PARTIDA " + numPartida + " (2 JUGADORES) ===", adivinador);
+
+            seguir = preguntarSiContinuar(sc);
+            numPartida++;
+        }
+    }
+
+    private static boolean jugarRonda(Scanner sc, String palabraSecreta, String titulo, String adivinador) {
+        Partida partida = new Partida(palabraSecreta);
+        System.out.println("\n" + titulo);
 
         while (!partida.estaGanada() && !partida.estaPerdida()) {
             System.out.println();
@@ -29,15 +91,67 @@ public class Main {
 
         System.out.println();
         if (partida.estaGanada()) {
-            System.out.println("¡VICTORIA! Has adivinado la palabra: " + partida.getPalabraSecreta()
+            System.out.println("¡VICTORIA de " + adivinador + "! Has adivinado la palabra: "
+                    + partida.getPalabraSecreta()
                     + " (fallos cometidos: " + partida.getFallos() + "/" + Partida.MAX_FALLOS + ").");
-        } else if (partida.estaPerdida()) {
+            return true;
+        } else {
             DibujoAhorcado.mostrar(partida.getFallos());
-            System.out.println("DERROTA. Has agotado los " + Partida.MAX_FALLOS + " intentos.");
+            System.out.println("DERROTA de " + adivinador + ". Has agotado los "
+                    + Partida.MAX_FALLOS + " intentos.");
             System.out.println("La palabra secreta era: " + partida.getPalabraSecreta());
+            return false;
         }
+    }
 
-        sc.close();
+    private static String leerNombre(Scanner sc, String defecto) {
+        String nombre = sc.nextLine().trim();
+        return nombre.isEmpty() ? defecto : nombre;
+    }
+
+    private static String leerPalabraSecreta(Scanner sc, String proponente) {
+        while (true) {
+            System.out.print(proponente + ", introduce la palabra secreta (sin que mire tu rival): ");
+            String entrada = sc.nextLine().trim().toUpperCase();
+            if (esPalabraValida(entrada)) {
+                return entrada;
+            }
+            System.out.println("Palabra no válida. Usa al menos 2 letras (solo A-Z o Ñ, sin tildes ni espacios).");
+        }
+    }
+
+    private static boolean esPalabraValida(String palabra) {
+        if (palabra.length() < 2) {
+            return false;
+        }
+        for (int i = 0; i < palabra.length(); i++) {
+            char c = palabra.charAt(i);
+            if (!((c >= 'A' && c <= 'Z') || c == 'Ñ')) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void limpiarPantalla() {
+        for (int i = 0; i < 50; i++) {
+            System.out.println();
+        }
+        System.out.println("--------------------------------------------");
+    }
+
+    private static boolean preguntarSiContinuar(Scanner sc) {
+        while (true) {
+            System.out.print("\n¿Jugar otra partida alternando roles? (S/N): ");
+            String resp = sc.nextLine().trim().toUpperCase();
+            if (resp.equals("S")) {
+                return true;
+            }
+            if (resp.equals("N")) {
+                return false;
+            }
+            System.out.println("Responde con S o N.");
+        }
     }
 
     private static char leerLetra(Scanner sc) {
